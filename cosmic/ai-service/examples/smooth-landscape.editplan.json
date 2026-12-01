@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "name": "Landscape montage: crossfade, speed ramp and a teal-orange grade",
+  "canvas": { "width": 1920, "height": 1080, "fps": 30 },
+  "footage": {
+    "main": { "file": "Footage.mp4" }
+  },
+  "stages": [
+    {
+      "id": "open",
+      "start": 0,
+      "end": 2.5,
+      "intent": "calm opening, soft focus pull",
+      "footage": { "clip": "main", "in": 4.0 },
+      "effects": [
+        { "type": "effect", "name": "Gaussian Blur", "params": { "repeatEdge": true }, "keys": [
+          { "param": "blurriness", "at": 0.0, "value": 30 },
+          { "param": "blurriness", "at": 1.0, "value": 0 }
+        ] }
+      ],
+      "text": [
+        { "content": "Somewhere quiet", "at": 0.5, "until": 2.2, "style": "plain", "size": 72 }
+      ],
+      "transition_out": { "type": "crossfade", "duration": 0.5 }
+    },
+    {
+      "id": "ramp",
+      "start": 2.5,
+      "end": 6.0,
+      "intent": "slow motion in the middle of the move, then back to speed",
+      "footage": { "clip": "main", "in": 12.0 },
+      "effects": [
+        { "type": "speed_ramp", "segments": [ { "at": 1.0, "until": 2.5, "speed": 0.35 } ] },
+        { "type": "color_grade", "look": "teal_orange", "exposure": 0.2 }
+      ],
+      "transition_out": { "type": "cut" }
+    },
+    {
+      "id": "end",
+      "start": 6.0,
+      "end": 7.5,
+      "intent": "hard cut to the last shot, flash at the end",
+      "footage": { "clip": "main", "in": 25.0, "fit": "contain" },
+      "effects": [
+        { "type": "flash", "at": 1.2, "duration": 0.2 }
+      ]
+    }
+  ]
+}

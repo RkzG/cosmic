@@ -21,7 +21,7 @@ Dokumen detail:
 | File                               | Isi                                                                             |
 | ---------------------------------- | ------------------------------------------------------------------------------- |
 | `cosmic/docs/VISION.md`            | Visi dan 9 kebutuhan fitur, dikelompokkan jadi 4 fase alur kerja                |
-| `cosmic/docs/ARCHITECTURE.md`      | Komponen sistem, cara AI berkomunikasi dengan editor, draft format resep editan |
+| `cosmic/docs/ARCHITECTURE.md`      | Komponen sistem, cara AI berkomunikasi dengan editor, draft format Edit Plan |
 | `cosmic/docs/ROADMAP.md`           | Urutan pengerjaan per fase beserta kriteria selesai                             |
 | `cosmic/docs/SETUP.md`             | Langkah menyiapkan fork, build, dan alat pendukung di Windows                   |
 | `cosmic/docs/EFFECTCRAFT-NOTES.md` | Hasil uji EffectCraft dan jebakan yang sudah ditemukan                          |
@@ -50,13 +50,13 @@ Aturan ini **menggantikan** aturan CI di `AGENTS.md` upstream ("`cargo xtask ci`
 
 - Cosmic hanya menargetkan **desktop Windows**, jadi pemeriksaan wasm (`cargo xtask wasm`) dilewati.
 - Saat kerja harian, cukup build dan jalankan test pada crate yang diubah (`cargo test -p <crate>`), ditambah `cargo fmt --check`.
-- Pemeriksaan lengkap tanpa wasm, `powershell -ExecutionPolicy Bypass -File cosmic/scripts/ci.ps1`, hanya dijalankan **sekali sebelum Franz merge PR sebuah fase**. Skrip ini menjalankan tahap-tahap `cargo xtask ci` satu per satu (fmt, clippy, test lewat cargo-nextest, test GPU, doctest, pdf-deps, lock-patches, layers, assets) ditambah `rebrand.py --check`. Jangan memakai `cargo xtask ci` langsung di Windows: tahap test-nya gagal karena membangun ulang `xtask.exe` yang sedang berjalan.
+- Pemeriksaan lengkap tanpa wasm, `powershell -ExecutionPolicy Bypass -File cosmic/scripts/ci.ps1`, hanya dijalankan **sekali sebelum Franz merge PR sebuah fase**. Skrip ini menjalankan tahap-tahap `cargo xtask ci` satu per satu (fmt, clippy, test lewat cargo-nextest, test GPU, doctest, pdf-deps, lock-patches, layers, assets) ditambah `rebrand.py --check` dan pemeriksaan layanan Go (`gofmt`, `go vet`, `go test` di `cosmic/ai-service`; test integrasinya jalan kalau `COSMIC_CLI` dan `COSMIC_FOOTAGE` diisi). Jangan memakai `cargo xtask ci` langsung di Windows: tahap test-nya gagal karena membangun ulang `xtask.exe` yang sedang berjalan.
 - Test `ui-egui` dijalankan lewat `cargo nextest`, bukan `cargo test` biasa, karena test yang memakai GPU harus berjalan satu per satu (`.config/nextest.toml`).
 
 ## Pembagian bahasa dan komponen
 
 - **Rust**: hanya untuk bagian di dalam editor (panel AI, tampilan tahap, fitur kunci layer, modul efek baru).
-- **Go**: layanan AI (orkestrasi, pemanggilan model, penyusunan resep, riwayat dan preferensi). Ini bahasa utama Franz, jadi logika sebanyak mungkin ditaruh di sini.
+- **Go**: layanan AI (orkestrasi, pemanggilan model, penyusunan Edit Plan, riwayat dan preferensi). Ini bahasa utama Franz, jadi logika sebanyak mungkin ditaruh di sini.
 - **Python**: worker analisis video (deteksi cut, beat, gerakan) bila library-nya tidak ada padanan di Go.
 - Komunikasi layanan Go ke editor memakai jalur yang sudah ada: MCP (`cosmic-cli mcp`, server `cosmic` dan `cosmic-live`), control channel (`--control PORT`), CLI, atau `script FILE.jsx`. Jangan membuat protokol baru selama yang lama cukup.
 

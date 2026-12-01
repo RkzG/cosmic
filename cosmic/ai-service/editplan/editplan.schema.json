@@ -1,0 +1,228 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/RkzG/cosmic/editplan.schema.json",
+  "title": "Cosmic Edit Plan",
+  "description": "The high-level plan for one video: per stage, which clip, effects and text at which times. Stage start/end are composition seconds; times inside a stage are seconds from the stage start.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "canvas", "footage", "stages"],
+  "properties": {
+    "version": { "const": 1 },
+    "name": { "type": "string" },
+    "canvas": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["width", "height", "fps"],
+      "properties": {
+        "width": { "type": "integer", "minimum": 16, "maximum": 8192 },
+        "height": { "type": "integer", "minimum": 16, "maximum": 8192 },
+        "fps": { "type": "number", "exclusiveMinimum": 0, "maximum": 240 }
+      }
+    },
+    "footage": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": { "pattern": "^[A-Za-z0-9_-]{1,64}$" },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["file"],
+        "properties": { "file": { "type": "string", "minLength": 1 } }
+      }
+    },
+    "music": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "file": { "type": "string" },
+        "bpm": { "type": "number", "exclusiveMinimum": 0 },
+        "beats": { "type": "array", "items": { "type": "number", "minimum": 0 } }
+      }
+    },
+    "requirements": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["kind", "name", "status"],
+        "properties": {
+          "kind": { "enum": ["font", "effect", "plugin", "preset", "other"] },
+          "name": { "type": "string", "minLength": 1 },
+          "status": { "enum": ["available", "installable", "unsupported"] },
+          "via": { "type": "string" }
+        }
+      }
+    },
+    "stages": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/stage" }
+    }
+  },
+  "$defs": {
+    "seconds": { "type": "number", "minimum": 0 },
+    "color": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" },
+    "stage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "start", "end", "footage"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,31}$" },
+        "start": { "$ref": "#/$defs/seconds" },
+        "end": { "type": "number", "exclusiveMinimum": 0 },
+        "intent": { "type": "string" },
+        "locked": { "type": "boolean" },
+        "footage": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["clip"],
+          "properties": {
+            "clip": { "type": "string", "minLength": 1 },
+            "in": { "$ref": "#/$defs/seconds" },
+            "fit": { "enum": ["cover", "contain", "none"] }
+          }
+        },
+        "effects": { "type": "array", "items": { "$ref": "#/$defs/effect" } },
+        "text": { "type": "array", "items": { "$ref": "#/$defs/text" } },
+        "transition_out": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type"],
+          "properties": {
+            "type": { "enum": ["cut", "crossfade", "flash", "whip"] },
+            "duration": { "type": "number", "exclusiveMinimum": 0, "maximum": 2 }
+          }
+        }
+      }
+    },
+    "text": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["content", "at"],
+      "properties": {
+        "content": { "type": "string", "minLength": 1 },
+        "at": { "$ref": "#/$defs/seconds" },
+        "until": { "type": "number", "exclusiveMinimum": 0 },
+        "style": { "enum": ["pop", "plain"] },
+        "size": { "type": "number", "exclusiveMinimum": 0, "maximum": 2000 },
+        "fill": { "$ref": "#/$defs/color" },
+        "font": { "type": "string" },
+        "position": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2 }
+      }
+    },
+    "effect": {
+      "type": "object",
+      "required": ["type"],
+      "properties": {
+        "type": { "enum": ["zoom_punch", "shake", "flash", "speed_ramp", "color_grade", "effect"] }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "type": { "const": "zoom_punch" } } },
+          "then": {
+            "additionalProperties": false,
+            "required": ["at"],
+            "properties": {
+              "type": true,
+              "at": { "$ref": "#/$defs/seconds" },
+              "scale": { "type": "number", "exclusiveMinimum": 1, "maximum": 4 },
+              "duration": { "type": "number", "exclusiveMinimum": 0, "maximum": 5 }
+            }
+          }
+        },
+        {
+          "if": { "properties": { "type": { "const": "shake" } } },
+          "then": {
+            "additionalProperties": false,
+            "required": ["at", "duration"],
+            "properties": {
+              "type": true,
+              "at": { "$ref": "#/$defs/seconds" },
+              "duration": { "type": "number", "exclusiveMinimum": 0, "maximum": 30 },
+              "amount": { "type": "number", "exclusiveMinimum": 0, "maximum": 500 },
+              "frequency": { "type": "number", "exclusiveMinimum": 0, "maximum": 60 },
+              "seed": { "type": "integer" }
+            }
+          }
+        },
+        {
+          "if": { "properties": { "type": { "const": "flash" } } },
+          "then": {
+            "additionalProperties": false,
+            "required": ["at"],
+            "properties": {
+              "type": true,
+              "at": { "$ref": "#/$defs/seconds" },
+              "duration": { "type": "number", "exclusiveMinimum": 0, "maximum": 2 },
+              "color": { "$ref": "#/$defs/color" }
+            }
+          }
+        },
+        {
+          "if": { "properties": { "type": { "const": "speed_ramp" } } },
+          "then": {
+            "additionalProperties": false,
+            "required": ["segments"],
+            "properties": {
+              "type": true,
+              "segments": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["at", "until", "speed"],
+                  "properties": {
+                    "at": { "$ref": "#/$defs/seconds" },
+                    "until": { "type": "number", "exclusiveMinimum": 0 },
+                    "speed": { "type": "number", "exclusiveMinimum": 0, "maximum": 16 }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": { "properties": { "type": { "const": "color_grade" } } },
+          "then": {
+            "additionalProperties": false,
+            "properties": {
+              "type": true,
+              "look": { "enum": ["none", "warm_film", "cool_night", "bleach_bypass", "teal_orange", "faded_matte", "monochrome"] },
+              "exposure": { "type": "number", "minimum": -5, "maximum": 5 },
+              "contrast": { "type": "number", "minimum": -100, "maximum": 100 },
+              "saturation": { "type": "number", "minimum": 0, "maximum": 200 },
+              "temperature": { "type": "number", "minimum": -100, "maximum": 100 },
+              "intensity": { "type": "number", "minimum": 0, "maximum": 200 }
+            }
+          }
+        },
+        {
+          "if": { "properties": { "type": { "const": "effect" } } },
+          "then": {
+            "additionalProperties": false,
+            "required": ["name"],
+            "properties": {
+              "type": true,
+              "name": { "type": "string", "minLength": 1 },
+              "params": { "type": "object" },
+              "keys": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["param", "at", "value"],
+                  "properties": {
+                    "param": { "type": "string", "minLength": 1 },
+                    "at": { "$ref": "#/$defs/seconds" },
+                    "value": true
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

@@ -34,7 +34,14 @@ $stages = @(
     @{ name = "lock-patches"; cmd = "cargo xtask lock-patches" },
     @{ name = "layers";       cmd = "cargo xtask layers" },
     @{ name = "assets";       cmd = "cargo xtask assets" },
-    @{ name = "rebrand";      cmd = "python -I cosmic/tools/rebrand.py --check" }
+    @{ name = "rebrand";      cmd = "python -I cosmic/tools/rebrand.py --check" },
+    # Cosmic's Go service (cosmic/ai-service). gofmt -l lists unformatted files without failing,
+    # so the stage fails when findstr finds a line in its output.
+    @{ name = "go-fmt";       cmd = "(gofmt -l cosmic\ai-service | findstr . && exit /b 1 || exit /b 0)" },
+    @{ name = "go-vet";       cmd = "cd cosmic\ai-service && go vet ./..." },
+    # Integration tests run against the real editor when COSMIC_CLI and COSMIC_FOOTAGE are set
+    # (see cosmic/ai-service/README.md); otherwise they are skipped.
+    @{ name = "go-test";      cmd = "cd cosmic\ai-service && go test -count=1 ./..." }
 )
 
 $failed = @()

@@ -56,3 +56,15 @@ Jebakan saat membandingkan:
 - **Jangan berbagi folder `target` antara fork dan worktree upstream.** Strukturnya identik, jadi cargo menganggap hasil kompilasi satu tree masih berlaku untuk tree lain, dan test fork sempat tertaut ke `effectcraft-engine` milik upstream. Worktree upstream harus memakai `CARGO_TARGET_DIR` sendiri.
 - `cargo clean -p <crate>` menghapus semua profil (debug dan release) untuk crate itu.
 - Upstream menjalankan test lewat `cargo-nextest` 0.9.150 (`.config/nextest.toml` mewajibkan versi minimum ini), dengan test `ui-egui`, `gpu`, dan `sam2` berjalan satu per satu.
+
+## Temuan saat membangun penerjemah Edit Plan (Fase 1, 2026-12-01)
+
+- **Waktu keyframe dan layer dibulatkan ke frame.** Kunci di 0,5575 s pada 30 fps jatuh di 0,5667 s, sehingga nilai yang dibaca di 0,5575 s berada di antara dua kunci. Penerjemah membulatkan sendiri semua waktu ke frame, dan pengecekan memakai waktu yang sama.
+- **`keys.setEase` memakai waktu layer**, sedangkan `prop.addKey` bisa memakai waktu komposisi (`timeBase: "comp"`). Untuk layer footage, waktu layer = waktu komposisi dikurangi awal layer (`time` di `layer.addItem`).
+- **`command_batch` lewat MCP:** kalau satu langkah gagal, seluruh balasan ditandai `isError`, tapi isinya tetap daftar hasil per langkah (`{"completed", "failed", "results"}`). Klien Go membacanya untuk menyebut langkah yang gagal.
+- **Tool MCP tanpa argumen tetap minta objek `{}`**; `null` ditolak ("arguments must be an object").
+- **`get_project`** memberi ukuran (`size`) dan durasi setiap footage. Dipakai untuk skala cover/contain dan untuk menolak tahap yang meminta footage melewati akhir klip.
+- **Nama parameter efek tidak selalu sama dengan label di panel.** Contoh: Gaussian Blur memakai `repeatEdge`, bukan "Repeat Edge Pixels". Cara pasti: pasang efeknya, lalu `get_layer` dengan `flat: true`. Penerjemah melakukannya otomatis saat parameter ditolak.
+- **Path di luar automation root ditolak server MCP**, termasuk `save_project` (diuji di `cosmic/ai-service/editor`). Footage untuk MCP harus ada di dalam read root; `D:\Editing\EffectCraft\mcp-test\Footage.mp4` memenuhi itu, salinan di `F:\Captures` tidak.
+- **Footage 1920x1080 di kanvas 1080x1920:** skala cover 177,78%, contain 56,25%.
+- `layer.addItem` bisa langsung mengatur `time` (awal layer), `in`, `out` (waktu komposisi) dan `index`, tapi tidak nama; nama diberi lewat `layer.settings {layer: "#1", name}`. Layer baru lain dibawa ke atas dengan `layer.arrange {to: "front"}`.
