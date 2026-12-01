@@ -27,12 +27,14 @@ Kerjakan berurutan. Setiap fase punya kriteria selesai; jangan lanjut sebelum kr
 
 ## Fase 1: Format Edit Plan dan penerjemah
 
-- [ ] Sempurnakan draft format Edit Plan di `ARCHITECTURE.md`; tulis JSON Schema-nya.
-- [ ] Bangun layanan Go minimal yang membaca Edit Plan tulisan tangan dan menerjemahkannya jadi perintah EffectCraft (lewat MCP, CLI, atau script).
-- [ ] Kamus efek awal: hard cut, crossfade, zoom punch, shake, flash, whip blur, speed ramp, teks pop-up, color grade.
-- [ ] Setiap perubahan dicek ulang dengan membaca properti atau `render-frame`.
+- [x] Sempurnakan draft format Edit Plan di `ARCHITECTURE.md`; tulis JSON Schema-nya. (Format v1: `ARCHITECTURE.md` dan `cosmic/ai-service/editplan/editplan.schema.json`.)
+- [x] Bangun layanan Go minimal yang membaca Edit Plan tulisan tangan dan menerjemahkannya jadi perintah EffectCraft (lewat MCP, CLI, atau script). (Lewat MCP dengan read/write root: `cosmic/ai-service`, perintah `cosmic-editplan`.)
+- [x] Kamus efek awal: hard cut, crossfade, zoom punch, shake, flash, whip blur, speed ramp, teks pop-up, color grade. (Ditambah entri `effect` untuk efek editor apa saja lewat namanya.)
+- [x] Setiap perubahan dicek ulang dengan membaca properti atau `render-frame`. (Setiap langkah membawa pengecekannya: nilai properti, timing layer, frame tidak hitam, flash lebih terang.)
 
 **Selesai jika:** Edit Plan tulisan tangan bisa menghasilkan proyek `.ecproj` yang benar dan ter-render, tanpa AI.
+
+Hasil 2026-12-01: dua contoh di `cosmic/ai-service/examples/` dibangun dari `Footage.mp4`, lulus semua pengecekan (26/26 dan 19/19), dan ter-render (1080x1920, 180 frame; 1920x1080, 225 frame).
 
 ## Fase 2: Detektif efek (Fase 1 di VISION)
 

@@ -50,7 +50,7 @@ Aturan ini **menggantikan** aturan CI di `AGENTS.md` upstream ("`cargo xtask ci`
 
 - Cosmic hanya menargetkan **desktop Windows**, jadi pemeriksaan wasm (`cargo xtask wasm`) dilewati.
 - Saat kerja harian, cukup build dan jalankan test pada crate yang diubah (`cargo test -p <crate>`), ditambah `cargo fmt --check`.
-- Pemeriksaan lengkap tanpa wasm, `powershell -ExecutionPolicy Bypass -File cosmic/scripts/ci.ps1`, hanya dijalankan **sekali sebelum Franz merge PR sebuah fase**. Skrip ini menjalankan tahap-tahap `cargo xtask ci` satu per satu (fmt, clippy, test lewat cargo-nextest, test GPU, doctest, pdf-deps, lock-patches, layers, assets) ditambah `rebrand.py --check`. Jangan memakai `cargo xtask ci` langsung di Windows: tahap test-nya gagal karena membangun ulang `xtask.exe` yang sedang berjalan.
+- Pemeriksaan lengkap tanpa wasm, `powershell -ExecutionPolicy Bypass -File cosmic/scripts/ci.ps1`, hanya dijalankan **sekali sebelum Franz merge PR sebuah fase**. Skrip ini menjalankan tahap-tahap `cargo xtask ci` satu per satu (fmt, clippy, test lewat cargo-nextest, test GPU, doctest, pdf-deps, lock-patches, layers, assets) ditambah `rebrand.py --check` dan pemeriksaan layanan Go (`gofmt`, `go vet`, `go test` di `cosmic/ai-service`; test integrasinya jalan kalau `COSMIC_CLI` dan `COSMIC_FOOTAGE` diisi). Jangan memakai `cargo xtask ci` langsung di Windows: tahap test-nya gagal karena membangun ulang `xtask.exe` yang sedang berjalan.
 - Test `ui-egui` dijalankan lewat `cargo nextest`, bukan `cargo test` biasa, karena test yang memakai GPU harus berjalan satu per satu (`.config/nextest.toml`).
 
 ## Pembagian bahasa dan komponen
