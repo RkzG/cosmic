@@ -66,3 +66,11 @@ git merge upstream/main
 ```
 
 Gunakan `cosmic/docs/UPSTREAM-PATCHES.md` untuk memeriksa ulang setiap titik yang kita ubah di kode inti.
+
+## 6. GitHub Actions di fork dimatikan
+
+Workflow CI upstream (`.github/workflows/`) ikut ter-copy ke fork dan otomatis berjalan di setiap PR, ditambah build terjadwal harian sejak upstream 0.26. Workflow itu dibuat untuk organisasi storytold (Linux, macOS, FreeBSD, ARM, paket rilis, secret milik upstream), bukan untuk Cosmic, dan memakan kuota menit Actions.
+
+Sejak 2026-12-01 Actions di `RkzG/cosmic` dimatikan: Settings repo ▸ Actions ▸ General ▸ **Disable actions**. Pemeriksaan Cosmic berjalan lokal lewat `cosmic/scripts/ci.ps1` (lihat `cosmic/CLAUDE.md`). File workflow upstream tidak dihapus supaya sinkron upstream tidak konflik.
+
+Saat membuat PR, pastikan tujuannya `RkzG/cosmic` `main`. Banner "Compare & pull request" di fork bisa memilih `storytold/effectcraft` sebagai tujuan; pakai link compare `https://github.com/RkzG/cosmic/compare/main...<branch>` dan cek bahwa judul PR tidak menyebut `storytold:main`.
