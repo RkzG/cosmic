@@ -25,24 +25,24 @@ Kerjakan berurutan. Setiap fase punya kriteria selesai; jangan lanjut sebelum kr
 - [ ] Teks channel **Nightly** dari upstream 0.26 masih menyebut EffectCraft/ArtCraft (pesan sesi Nightly di `apps/effectcraft/src/main.rs`, `profile_root.rs`, baris "Nightly channel, managed by ArtCraft Launcher" di `channel.rs`, `updates_ui.rs`). Cosmic tidak memakai channel Nightly (dijalankan ArtCraft Launcher), jadi belum diganti.
 - [x] **Sebelum Fase 1 memakai `--automation-read-root`:** test upstream `automation_roots_confine_the_footage_a_project_names` gagal di Windows (juga di upstream): footage dengan path relatif di luar read root tetap terbaca. Selidiki dan pastikan batas akses file AI benar di Windows (lihat `EFFECTCRAFT-NOTES.md`). **Selesai 2026-11-15:** bukan kebocoran, test upstream yang salah di Windows; test diperbaiki di `cosmic/fix-read-root`.
 
-## Fase 1: Format resep dan penerjemah
+## Fase 1: Format Edit Plan dan penerjemah
 
-- [ ] Sempurnakan draft format resep di `ARCHITECTURE.md`; tulis JSON Schema-nya.
-- [ ] Bangun layanan Go minimal yang membaca resep tulisan tangan dan menerjemahkannya jadi perintah EffectCraft (lewat MCP, CLI, atau script).
+- [ ] Sempurnakan draft format Edit Plan di `ARCHITECTURE.md`; tulis JSON Schema-nya.
+- [ ] Bangun layanan Go minimal yang membaca Edit Plan tulisan tangan dan menerjemahkannya jadi perintah EffectCraft (lewat MCP, CLI, atau script).
 - [ ] Kamus efek awal: hard cut, crossfade, zoom punch, shake, flash, whip blur, speed ramp, teks pop-up, color grade.
 - [ ] Setiap perubahan dicek ulang dengan membaca properti atau `render-frame`.
 
-**Selesai jika:** resep tulisan tangan bisa menghasilkan proyek `.ecproj` yang benar dan ter-render, tanpa AI.
+**Selesai jika:** Edit Plan tulisan tangan bisa menghasilkan proyek `.ecproj` yang benar dan ter-render, tanpa AI.
 
 ## Fase 2: Detektif efek (Fase 1 di VISION)
 
 - [ ] Analisis video referensi: cut, beat, gerakan kamera (worker Python) + makna efek (model AI).
-- [ ] Output: draft resep + daftar kebutuhan dengan status *sudah ada / bisa dipasang / tidak didukung*.
+- [ ] Output: draft Edit Plan + daftar kebutuhan dengan status *sudah ada / bisa dipasang / tidak didukung*.
 - [ ] Inventaris perangkat: font sistem, efek bawaan EffectCraft (`effectcraft-cli commands`), preset buatan sendiri.
 - [ ] Pemantauan realtime: deteksi font atau preset baru yang dipasang.
 - [ ] Alur umpan balik "plugin tidak tersedia" → AI mencari pengganti sesuai urutan di VISION.
 
-**Selesai jika:** untuk 3 video referensi pilihan Franz, daftar kebutuhan dan draft resep dinilai masuk akal oleh Franz.
+**Selesai jika:** untuk 3 video referensi pilihan Franz, daftar kebutuhan dan draft Edit Plan dinilai masuk akal oleh Franz.
 
 ## Fase 3: Panel tahap di editor
 
@@ -56,7 +56,7 @@ Kerjakan berurutan. Setiap fase punya kriteria selesai; jangan lanjut sebelum kr
 ## Fase 4: Footage dan cerita (Fase 2 di VISION)
 
 - [ ] Indeks footage: orang yang muncul, jenis shot, aksi, ekspresi.
-- [ ] Simulasi kecukupan footage terhadap resep.
+- [ ] Simulasi kecukupan footage terhadap Edit Plan.
 - [ ] Penentuan pemeran utama dan pemilihan klip per tahap lewat prompt.
 
 ## Fase 5: Perpustakaan pengganti plugin

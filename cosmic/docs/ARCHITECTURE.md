@@ -16,7 +16,7 @@ Dokumen ini adalah rancangan awal. Detail yang bergantung pada struktur kode Eff
 │ Layanan AI (Go)                                             │
 │  ├─ orkestrator: alur 4 fase, status kebutuhan, tahap       │
 │  ├─ klien model AI (analisis video, perencana)              │
-│  ├─ penerjemah resep → perintah EffectCraft                 │
+│  ├─ penerjemah Edit Plan → perintah EffectCraft             │
 │  ├─ inventaris: font sistem, efek bawaan, preset, plugin    │
 │  └─ penyimpanan: riwayat, preferensi, preset (SQLite)       │
 └────────┬────────────────────────────────────────────────────┘
@@ -47,9 +47,11 @@ Opsi `--automation-read-root` dan `--automation-write-root` wajib dipakai untuk 
 - **Perencana dan eksekutor**: Claude, karena sudah terbukti mengendalikan EffectCraft lewat MCP dengan benar.
 - Keputusan final model masih terbuka (lihat ROADMAP).
 
-## Format resep editan (draft)
+## Format Edit Plan (draft)
 
-Resep adalah rencana editan tingkat tinggi yang dihasilkan dari analisis video referensi. Resep **bukan** pengganti `.ecproj`; penerjemah mengubah resep menjadi perintah EffectCraft, dan `.ecproj` tetap menjadi sumber kebenaran.
+**Edit Plan** (rencana edit) adalah rencana editan lengkap untuk satu video: potongan mana, efek apa, teks apa, di waktu mana. Edit Plan dihasilkan dari analisis video referensi (atau ditulis tangan di Fase 1). Edit Plan **bukan** pengganti `.ecproj`; penerjemah mengubah Edit Plan menjadi perintah EffectCraft, dan `.ecproj` tetap menjadi sumber kebenaran.
+
+Istilah: **Edit Plan** dipakai di kode, file, dan dokumen (file `*.editplan.json`); di tampilan aplikasi boleh "Rencana Edit". Bukan *preset* (pengaturan satu efek yang dipakai ulang; Edit Plan memakai preset dan efek), bukan *template* (di `VISION.md` itu video referensi, dan EffectCraft punya fitur Templates `.ectemplate`), bukan *EDL* (format file standar industri). Unit di dalamnya disebut **tahap** (*stage*).
 
 ```json
 {
