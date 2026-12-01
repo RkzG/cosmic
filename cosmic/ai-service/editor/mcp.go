@@ -108,6 +108,9 @@ func (m *MCP) Batch(ctx context.Context, steps []Step) ([]Result, error) {
 // Tool implements Editor: tools/call, returning the reply's text content. A tool error (the
 // reply's isError) is returned as an error carrying that text.
 func (m *MCP) Tool(ctx context.Context, name string, args map[string]any) (json.RawMessage, error) {
+	if args == nil {
+		args = map[string]any{} // the server wants an object, not null
+	}
 	raw, err := m.call(ctx, "tools/call", map[string]any{"name": name, "arguments": args})
 	if err != nil {
 		return nil, err

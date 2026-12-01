@@ -61,8 +61,34 @@ func Check(p *Plan) error {
 		}
 		checkStage(s, add)
 		checkTransition(p, i, add)
+		checkWhipShake(p, i, add)
 	}
 	return errors.Join(errs...)
+}
+
+// checkWhipShake: a whip and a shake both key the clip's position, so they must not run at the
+// same time (the later keys would replace the earlier ones).
+func checkWhipShake(p *Plan, i int, add func(stage, format string, args ...any)) {
+	s := p.Stages[i]
+	var busy [][2]float64 // stage-time windows a whip moves the clip in
+	if t := s.TransitionOut; t != nil && t.Type == "whip" {
+		busy = append(busy, [2]float64{s.Length() - TransitionDuration(t)/2, s.Length()})
+	}
+	if i > 0 {
+		if t := p.Stages[i-1].TransitionOut; t != nil && t.Type == "whip" {
+			busy = append(busy, [2]float64{0, TransitionDuration(t) / 2})
+		}
+	}
+	for n, e := range s.Effects {
+		if e.Type != "shake" {
+			continue
+		}
+		for _, w := range busy {
+			if e.At < w[1] && e.At+e.Duration > w[0] {
+				add(s.ID, "effect #%d (shake) runs during the whip transition (%g–%g); both move the clip", n+1, w[0], w[1])
+			}
+		}
+	}
 }
 
 func checkStage(s Stage, add func(stage, format string, args ...any)) {

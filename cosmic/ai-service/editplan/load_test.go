@@ -35,6 +35,8 @@ func TestCheckNamesTheStage(t *testing.T) {
 		"text past the stage":    `[{"id":"a","start":0,"end":1,"footage":{"clip":"main"},"text":[{"content":"x","at":0.5,"until":3}]}]`,
 		"overlapping segments":   `[{"id":"a","start":0,"end":3,"footage":{"clip":"main"},"effects":[{"type":"speed_ramp","segments":[{"at":0,"until":2,"speed":0.5},{"at":1,"until":2.5,"speed":2}]}]}]`,
 		"crossfade without next": `[{"id":"a","start":0,"end":1,"footage":{"clip":"main"},"transition_out":{"type":"crossfade"}}]`,
+		"shake during a whip": `[{"id":"a","start":0,"end":2,"footage":{"clip":"main"},"effects":[{"type":"shake","at":1.7,"duration":0.3}],"transition_out":{"type":"whip","duration":0.4}},
+			{"id":"b","start":2,"end":4,"footage":{"clip":"main","in":1}}]`,
 	}
 	for name, stages := range cases {
 		_, err := Parse(minimal(stages))
